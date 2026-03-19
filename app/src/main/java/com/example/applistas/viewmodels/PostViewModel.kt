@@ -1,0 +1,70 @@
+package com.example.applistas.viewmodels
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.applistas.data.models.Post
+import kotlinx.coroutines.launch
+import com.example.applistas.data.repositories.PostRepository
+
+class PostViewModel: ViewModel() {
+    var posts  = mutableStateListOf<Post>()
+        private set
+    var selectedPost by mutableStateOf<Post?>(null)
+        private set
+
+    var isLoading by mutableStateOf(false)
+    var errorMessage by mutableStateOf<String?>(null)
+
+    fun loadPosts(){
+        viewModelScope.launch {
+            try {
+                posts.clear()
+                posts.addAll(PostRepository().fetchPosts())
+            }catch (e: Exception){
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun searchPostById(id:Int){
+        viewModelScope.launch {
+            try{
+                selectedPost = PostRepository().fetchPostById(id)
+            }catch (e: Exception){
+                posts.clear()
+                e.printStackTrace()
+            }
+        }
+    }
+    suspend fun createPost(title:String, body:String): Boolean{
+        isLoading = true
+        errorMessage = null
+
+        return try{
+            val newPost = Post(
+                userId = 1,
+                title = title,
+                body = body,
+                id = 0
+            )
+            PostRepository().fetchAddPost(newPost)
+            loadPosts()
+            true
+        }catch (e: Exception){
+            errorMessage = "Erro ao criar o post"
+            e.printStackTrace()
+            false
+        }finally {
+            isLoading = false
+        }
+    }
+
+    fun clearError(){
+        errorMessage = null
+    }
+
+}

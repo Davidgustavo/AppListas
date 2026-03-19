@@ -1,0 +1,21 @@
+package com.example.applistas.data.repositories
+
+import com.example.applistas.data.models.Post
+import com.example.applistas.data.remote.post.RetrofitInstance
+
+class PostRepository {
+    suspend fun fetchPosts():List<Post> {
+
+        return RetrofitInstance.api.getPosts();
+    }
+
+    suspend fun fetchPostById(id:Int): Post{
+        return RetrofitInstance.api.getPostById(id);
+    }
+
+    suspend fun fetchAddPost(post:Post): Post{
+        return RetrofitInstance.api.addPost(post)
+    }
+
+
+}
